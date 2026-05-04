@@ -17,7 +17,7 @@ jobs:
     steps:
       # Checkout and set env
       - name: Checkout
-        uses: actions/checkout@v3.1.0
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
       - id: load-version
@@ -25,7 +25,7 @@ jobs:
           source $GITHUB_WORKSPACE/versions.env
           echo "GO_VERSION=$GO_VERSION" >> $GITHUB_ENV
       - name: Set up Go
-        uses: actions/setup-go@v3.3.1
+        uses: actions/setup-go@v6
         with:
           go-version: ${{ env.GO_VERSION }}
       - name: Setup kubecfg
@@ -53,12 +53,12 @@ jobs:
 
       # Setup env for multi-arch builds
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v2.0.0
+        uses: docker/setup-qemu-action@v4
         with:
           image: tonistiigi/binfmt:latest
           platforms: arm64,arm
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v2.0.0
+        uses: docker/setup-buildx-action@v4
 
       # Setup Cosign
       - name: Install Cosign
@@ -87,19 +87,19 @@ jobs:
 
       # Build & Publish multi-arch image
       - name: Login to Docker Hub
-        uses: docker/login-action@v2.0.0
+        uses: docker/login-action@v4
         with:
           username: ${{ secrets.BITNAMI_USERNAME }}
           password: ${{ secrets.BITNAMI_PASSWORD }}
       - name: Login to GHRC
-        uses: docker/login-action@v2.0.0
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Extract metadata (tags, labels) for Docker controller image
         id: meta_controller
-        uses: docker/metadata-action@v4.0.1
+        uses: docker/metadata-action@v6
         with:
           images: |
             ${{ env.controller_dockerhub_image_name }}
@@ -109,7 +109,7 @@ jobs:
             type=raw,value=latest
       - name: Build and push controller image
         id: docker_build_controller
-        uses: docker/build-push-action@v3.2.0
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: ./docker/controller.Dockerfile
@@ -118,7 +118,7 @@ jobs:
           tags: ${{ steps.meta_controller.outputs.tags }}
       - name: Extract metadata (tags, labels) for Docker kubeseal image
         id: meta_kubeseal
-        uses: docker/metadata-action@v4.0.1
+        uses: docker/metadata-action@v6
         with:
           images: |
             ${{ env.kubeseal_dockerhub_image_name }}
@@ -128,7 +128,7 @@ jobs:
             type=raw,value=latest
       - name: Build and push kubeseal image
         id: docker_build_kubeseal
-        uses: docker/build-push-action@v3.2.0
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: ./docker/kubeseal.Dockerfile
